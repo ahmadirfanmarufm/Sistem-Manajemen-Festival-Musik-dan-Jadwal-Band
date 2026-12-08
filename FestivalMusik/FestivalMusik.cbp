@@ -32,7 +32,11 @@
 			<Add option="-Wall" />
 			<Add option="-fexceptions" />
 		</Compiler>
+		<Unit filename="band.cpp" />
+		<Unit filename="konser.cpp" />
 		<Unit filename="main.cpp" />
+		<Unit filename="menu.cpp" />
+		<Unit filename="multilist.h" />
 		<Extensions />
 	</Project>
 </CodeBlocks_project_file>

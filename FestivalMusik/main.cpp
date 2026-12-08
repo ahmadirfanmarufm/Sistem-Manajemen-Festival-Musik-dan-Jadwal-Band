@@ -3,6 +3,11 @@
 using namespace std;
 
 int main() {
-    cout << "Hello world!" << endl;
+    listKonser L;
+
+    createListKonser(L);
+
+    runFestivalMenu(L);
+
     return 0;
 }

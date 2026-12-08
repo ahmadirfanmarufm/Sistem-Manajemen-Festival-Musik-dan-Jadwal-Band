@@ -1,0 +1,14 @@
+# depslib dependency file v1.0
+1796742189 source:c:\users\pongo\documents\materi kuliah\semester 3\struktur data\tugas besar\sistem-manajemen-festival-musik-dan-jadwal-band\festivalmusik\band.cpp
+	"multilist.h"
+
+1796742209 c:\users\pongo\documents\materi kuliah\semester 3\struktur data\tugas besar\sistem-manajemen-festival-musik-dan-jadwal-band\festivalmusik\multilist.h
+	<iostream>
+	<string>
+
+1796742267 source:c:\users\pongo\documents\materi kuliah\semester 3\struktur data\tugas besar\sistem-manajemen-festival-musik-dan-jadwal-band\festivalmusik\main.cpp
+	"multilist.h"
+
+1796735746 source:c:\users\pongo\documents\materi kuliah\semester 3\struktur data\tugas besar\sistem-manajemen-festival-musik-dan-jadwal-band\festivalmusik\konser.cpp
+	"multilist.h"
+

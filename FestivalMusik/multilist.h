@@ -1,15 +1,24 @@
+
 #ifndef FESTIVALMUSIK_H_INCLUDED
 #define FESTIVALMUSIK_H_INCLUDED
 
 #include <iostream>
+#include <string>
 
 using namespace std;
 
-struct elmKonser *adrKonser;
-struct elmBand *adrBand;
+struct elmKonser;
+struct elmBand;
+struct elmUser;
+struct elmTicket;
+
+typedef elmKonser* adrKonser;
+typedef elmBand* adrBand;
+typedef elmUser* adrUser;
+typedef elmTicket* adrTicket;
 
 struct konser {
-    int day;
+    int hari;
     string tanggal;
     string lokasi;
     string tema;
@@ -24,30 +33,91 @@ struct band {
     string jamSelesai;
 };
 
-struct elmKonser {
-    konser info;
-    adrKonser next;
-    listBand band;
+struct user {
+    string idUser;
+    string nama;
+    string email;
+    string noTelp;
 };
 
-struct elmBand {
-    band infp;
-    adrBand next;
-};
-
-struct listKonser {
-    adrKonser first;
+struct ticket {
+    string idTicket;
+    string jenisTicket;
+    int harga;
+    string tanggalPembelian;
+    string status;
 };
 
 struct listBand {
     adrBand first;
 };
 
-void createListKonser(listKonser &L);
-void createListBand(listBand &L);
-adrKonser createElmKonser(konser data);
-adrBand createElmBand(band data);
-void insertLastKonser(listKonser &L, adrKonser p);
-void insertLastBand(listBand &L, adrBand p);
+struct listTicket {
+    adrTicket first;
+};
 
-#endif // FESTIVALMUSIK_H_INCLUDED
+struct elmBand {
+    band info;
+    adrBand next;
+};
+
+struct elmTicket {
+    ticket info;
+    adrKonser konserTujuan;
+    adrTicket next;
+};
+
+struct elmKonser {
+    konser info;
+    adrKonser next;
+    listBand band;
+};
+
+struct elmUser {
+    user info;
+    listTicket child;
+    adrUser next;
+};
+
+struct listKonser {
+    adrKonser first;
+};
+
+struct listUser {
+    adrUser first;
+};
+
+void createListKonser(listKonser &L);
+adrKonser createElmKonser(konser data);
+void insertLastKonser(listKonser &L, adrKonser P);
+adrKonser searchKonser(listKonser L, int hari);
+void deleteAllBand(adrKonser p);
+void deleteKonser(listKonser &L, int hari);
+void showAllKonser(listKonser L);
+
+string generateIdBand(adrKonser K);
+void createListBand(listBand &L);
+adrBand createElmBand(band data);
+void insertLastBand(adrKonser K, adrBand P);
+adrBand searchBand(adrKonser K, string idBand);
+void deleteBand(adrKonser K, string idBand);
+void showAllBand(listBand L);
+void sortBandByTime(adrKonser K);
+bool checkScheduleConflict(adrKonser K, band data);
+
+void createListUser(listUser &L);
+adrUser createElmUser(user data);
+void insertLastUser(listUser &L, adrUser P);
+adrUser searchUser(listUser L, string idUser);
+void deleteUser(listUser &L, string idUser);
+
+void createListTicket(listTicket &L);
+adrTicket createElmTicket(ticket data, adrKonser K);
+void insertLastTicket(adrUser U, adrTicket P);
+void deleteTicket(adrUser U, string idTicket);
+adrTicket searchTicket(adrUser U, string idTicket);
+void showUserTickets(adrUser U);
+
+void runFestivalMenu(listKonser &L);
+
+#endif
