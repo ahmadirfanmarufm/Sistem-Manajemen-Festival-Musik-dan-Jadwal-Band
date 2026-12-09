@@ -38,6 +38,7 @@ struct user {
     string nama;
     string email;
     string noTelp;
+    string role;
 };
 
 struct ticket {
@@ -117,6 +118,10 @@ void insertLastTicket(adrUser U, adrTicket P);
 void deleteTicket(adrUser U, string idTicket);
 adrTicket searchTicket(adrUser U, string idTicket);
 void showUserTickets(adrUser U);
+bool isAdmin(adrUser U);
+bool isUserBiasa(adrUser U);
+string generateIdTicket(adrUser U);
+void beliTicket(listKonser LK, adrUser U, int hari, ticket data);
 
 void runFestivalMenu(listKonser &L);
 
