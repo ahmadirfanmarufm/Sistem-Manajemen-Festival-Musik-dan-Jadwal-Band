@@ -436,8 +436,7 @@ void runFestivalMenu(listKonser &L) {
         cout << "  [2]  Band & Performance Management\n";
         cout << "       Kelola band dan jadwal penampilan\n\n";
 
-        cout << "  [0]  Exit Application\n";
-
+        cout << "  [0]  Kembali ke Menu Awal\n";
         garis();
 
         pilihan = inputAngka("Pilih menu: ");
@@ -447,6 +446,233 @@ void runFestivalMenu(listKonser &L) {
         }
         else if(pilihan == 2) {
             menuBand(L);
+        }
+        else if(pilihan == 0) {
+            return;
+        }
+        else {
+            cout << "\nPilihan tidak tersedia. Silakan coba lagi.\n";
+            jeda();
+        }
+    }
+}
+
+void registrasiUser(listUser &LU) {
+    bersihkanLayar();
+    tampilkanJudul("REGISTRASI USER");
+
+    string nama = rapikanNamaUser(inputText("Masukkan username: "));
+
+    if(nama.empty() || searchUserByName(LU, nama) != nullptr) {
+        cout << "\n[GAGAL] Username kosong atau sudah digunakan!\n";
+        return;
+    }
+
+    user data;
+    data.idUser = generateIdUser(LU);
+    data.nama = nama;
+    data.email = "";
+    data.noTelp = "";
+
+    adrUser U = createElmUser(data);
+    insertLastUser(LU, U);
+
+    cout << "\n[BERHASIL] Akun berhasil dibuat!\n";
+    cout << "ID User  : " << U->info.idUser << endl;
+    cout << "Username : " << U->info.nama << endl;
+    cout << "Silakan kembali ke menu login.\n";
+}
+
+adrUser loginUser(listUser LU) {
+    bersihkanLayar();
+    tampilkanJudul("LOGIN USER");
+
+    string nama = inputText("Masukkan username: ");
+    adrUser U = searchUserByName(LU, nama);
+
+    if(U == nullptr) {
+        cout << "\n[GAGAL] Username tidak ditemukan!\n";
+        return nullptr;
+    }
+
+    cout << "\n[BERHASIL] Selamat datang, "
+         << U->info.nama << "!\n";
+
+    return U;
+}
+
+string inputText(string pesan, string contoh) {
+    string input;
+    cout << pesan << " [" << contoh << "] : ";
+    getline(cin, input);
+    return input;
+}
+
+string inputText(string pesan) {
+    string input;
+    cout << pesan;
+    getline(cin, input);
+    return input;
+}
+
+void pembelianTicket(listKonser &L, adrUser U) {
+    bersihkanLayar();
+    tampilkanJudul("PEMBELIAN TICKET");
+
+    adrKonser K = pilihKonser(L);
+
+    if(K == nullptr) {
+        return;
+    }
+
+    ticket data;
+    data.harga = 100000;
+
+    time_t sekarang = time(nullptr);
+    tm* tanggal = localtime(&sekarang);
+    char hasil[20];
+
+    if(tanggal != nullptr &&
+       strftime(hasil, sizeof(hasil), "%d-%m-%Y", tanggal) != 0) {
+        data.tanggalPembelian = hasil;
+    } else {
+        data.tanggalPembelian = "-";
+    }
+
+    cout << "\nHari Konser : " << K->info.hari << endl;
+    cout << "Tema        : " << K->info.tema << endl;
+    cout << "Harga       : Rp" << data.harga << endl;
+
+    garis();
+
+    cout << "  1. Beli Ticket\n";
+    cout << "  0. Batalkan\n";
+
+    int pilihan = inputAngka("Pilih menu: ");
+
+    if(pilihan == 1) {
+        beliTicket(L, U, K->info.hari, data);
+    }
+}
+
+void menuUser(listKonser &L, adrUser U) {
+    int pilihan = -1;
+
+    while(pilihan != 0) {
+        bersihkanLayar();
+        tampilkanJudul("USER MENU");
+
+        cout << "  Username : " << U->info.nama << endl;
+        cout << "  ID User  : " << U->info.idUser << "\n\n";
+
+        cout << "  [1]  Lihat Daftar Konser\n";
+        cout << "  [2]  Beli Ticket Konser\n";
+        cout << "  [3]  Ticket Saya\n";
+        cout << "  [0]  Logout\n";
+
+        garis();
+
+        pilihan = inputAngka("Pilih menu: ");
+
+        if(pilihan == 1) {
+            bersihkanLayar();
+            tampilkanJudul("DAFTAR KONSER");
+
+            if(L.first == nullptr) {
+                cout << "Belum ada konser yang terdaftar!\n";
+            } else {
+                showAllKonser(L);
+            }
+
+            jeda();
+        }
+        else if(pilihan == 2) {
+            pembelianTicket(L, U);
+            jeda();
+        }
+        else if(pilihan == 3) {
+            bersihkanLayar();
+            tampilkanJudul("TICKET SAYA");
+            showUserTickets(U);
+            jeda();
+        }
+        else if(pilihan == 0) {
+            return;
+        }
+        else {
+            cout << "\nPilihan tidak tersedia!\n";
+            jeda();
+        }
+    }
+}
+
+void menuLoginUser(listKonser &L, listUser &LU) {
+    int pilihan = -1;
+
+    while(pilihan != 0) {
+        bersihkanLayar();
+        tampilkanJudul("USER ACCESS");
+
+        cout << "  [1]  Login\n";
+        cout << "       Masuk dengan username terdaftar\n\n";
+
+        cout << "  [2]  Buat Akun\n";
+        cout << "       Daftar sebagai user baru\n\n";
+
+        cout << "  [0]  Kembali ke Menu Awal\n";
+
+        garis();
+
+        pilihan = inputAngka("Pilih menu: ");
+
+        if(pilihan == 1) {
+            adrUser U = loginUser(LU);
+            jeda();
+
+            if(U != nullptr) {
+                menuUser(L, U);
+            }
+        }
+        else if(pilihan == 2) {
+            registrasiUser(LU);
+            jeda();
+        }
+        else if(pilihan == 0) {
+            return;
+        }
+        else {
+            cout << "\nPilihan tidak tersedia!\n";
+            jeda();
+        }
+    }
+}
+
+void runLoginMenu(listKonser &L, listUser &LU) {
+    int pilihan = -1;
+
+    while(pilihan != 0) {
+        bersihkanLayar();
+        tampilkanHeader();
+
+        cout << "\n  SELECT USER ACCESS\n\n";
+
+        cout << "  [1]  Admin\n";
+        cout << "       Kelola konser, band, dan jadwal festival\n\n";
+
+        cout << "  [2]  User\n";
+        cout << "       Login, buat akun, dan beli ticket konser\n\n";
+
+        cout << "  [0]  Exit Application\n";
+
+        garis();
+
+        pilihan = inputAngka("Pilih menu: ");
+
+        if(pilihan == 1) {
+            runFestivalMenu(L);
+        }
+        else if(pilihan == 2) {
+            menuLoginUser(L, LU);
         }
         else if(pilihan == 0) {
             bersihkanLayar();

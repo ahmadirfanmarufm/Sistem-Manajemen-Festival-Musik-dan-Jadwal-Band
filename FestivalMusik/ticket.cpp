@@ -19,10 +19,10 @@ void insertLastTicket(adrUser U, adrTicket P) {
     if(U != nullptr && P != nullptr) {
         P->next = nullptr;
 
-        if(U->child.first == nullptr) {
-            U->child.first = P;
+        if(U->ticketList.first == nullptr) {
+            U->ticketList.first = P;
         } else {
-            adrTicket q = U->child.first;
+            adrTicket q = U->ticketList.first;
 
             while(q->next != nullptr) {
                 q = q->next;
@@ -36,57 +36,70 @@ void insertLastTicket(adrUser U, adrTicket P) {
 string generateIdTicket(adrUser U) {
     int nomorTerbesar = 0;
 
-    if(U != nullptr) {
-        adrTicket p = U->child.first;
+    if(U == nullptr) {
+        return "TKT001";
+    }
 
-        while(p != nullptr) {
-            string id = p->info.idTicket;
+    adrTicket p = U->ticketList.first;
 
-            if(id.length() == 6 && id.substr(0, 3) == "TKT") {
-                int nomor = 0;
-                bool valid = true;
+    while(p != nullptr) {
+        if(p->info.idTicket.length() >= 6 &&
+           p->info.idTicket.substr(0, 3) == "TKT") {
 
-                for(int i = 3; i < 6; i++) {
-                    if(id[i] < '0' || id[i] > '9') {
-                        valid = false;
-                        break;
-                    }
-                    nomor = nomor * 10 + (id[i] - '0');
+            int nomor = 0;
+            size_t i = 3;
+            bool valid = true;
+
+            while(i < p->info.idTicket.length()) {
+                if(p->info.idTicket[i] < '0' ||
+                   p->info.idTicket[i] > '9') {
+                    valid = false;
+                    break;
                 }
 
-                if(valid && nomor > nomorTerbesar) {
-                    nomorTerbesar = nomor;
-                }
+                nomor = nomor * 10 + (p->info.idTicket[i] - '0');
+                i++;
             }
 
-            p = p->next;
+            if(valid && nomor > nomorTerbesar) {
+                nomorTerbesar = nomor;
+            }
         }
+
+        p = p->next;
     }
 
     nomorTerbesar++;
 
-    stringstream ss;
-    ss << "TKT";
-    if(nomorTerbesar < 100) ss << "0";
-    if(nomorTerbesar < 10)  ss << "0";
-    ss << nomorTerbesar;
+    string id = "TKT";
+    if(nomorTerbesar < 100) {
+        id += "0";
+    }
+    if(nomorTerbesar < 10) {
+        id += "0";
+    }
 
-    return ss.str();
+    string angka = "";
+    int sisa = nomorTerbesar;
+
+    if(sisa == 0) {
+        angka = "0";
+    }
+
+    while(sisa > 0) {
+        char digit = (sisa % 10) + '0';
+        angka = digit + angka;
+        sisa = sisa / 10;
+    }
+
+    id += angka;
+
+    return id;
 }
 
 void beliTicket(listKonser LK, adrUser U, int hari, ticket data) {
     if(U == nullptr) {
         cout << "[GAGAL] User tidak ditemukan!\n";
-        return;
-    }
-
-    if(isAdmin(U)) {
-        cout << "[GAGAL] Akun admin hanya untuk manajemen festival, tidak bisa membeli tiket.\n";
-        return;
-    }
-
-    if(!isUserBiasa(U)) {
-        cout << "[GAGAL] Role akun tidak valid (harus \"user\" untuk membeli tiket).\n";
         return;
     }
 
@@ -119,4 +132,86 @@ void beliTicket(listKonser LK, adrUser U, int hari, ticket data) {
 
     cout << "[BERHASIL] " << data.jenisTicket << " (" << data.idTicket
          << ") berhasil ditambahkan ke user " << U->info.nama << ".\n";
+}
+
+adrTicket searchTicket(adrUser U, string idTicket) {
+    if(U == nullptr) {
+        return nullptr;
+    }
+
+    adrTicket p = U->ticketList.first;
+
+    while(p != nullptr) {
+        if(p->info.idTicket == idTicket) {
+            return p;
+        }
+
+        p = p->next;
+    }
+
+    return nullptr;
+}
+
+void deleteTicket(adrUser U, string idTicket) {
+    if(U == nullptr) {
+        cout << "User tidak ditemukan!\n";
+        return;
+    }
+
+    adrTicket p = U->ticketList.first;
+    adrTicket prec = nullptr;
+
+    while(p != nullptr && p->info.idTicket != idTicket) {
+        prec = p;
+        p = p->next;
+    }
+
+    if(p == nullptr) {
+        cout << "Ticket tidak ditemukan!\n";
+        return;
+    }
+
+    if(prec == nullptr) {
+        U->ticketList.first = p->next;
+    } else {
+        prec->next = p->next;
+    }
+
+    p->next = nullptr;
+    delete p;
+
+    cout << "Data ticket berhasil dihapus!\n";
+}
+
+void deleteAllTicket(adrUser U) {
+    if(U != nullptr) {
+        adrTicket p;
+
+        while(U->ticketList.first != nullptr) {
+            p = U->ticketList.first;
+            U->ticketList.first = p->next;
+            p->next = nullptr;
+            delete p;
+        }
+    }
+}
+
+void showUserTickets(adrUser U) {
+    if(U == nullptr || U->ticketList.first == nullptr) {
+        cout << "\nBelum ada tiket yang dibeli.\n";
+        return;
+    }
+
+    adrTicket p = U->ticketList.first;
+
+    while(p != nullptr) {
+        cout << "ID Ticket         : " << p->info.idTicket << endl;
+        cout << "Jenis Ticket      : " << p->info.jenisTicket << endl;
+        cout << "Harga             : Rp" << p->info.harga << endl;
+        cout << "Tanggal Pembelian : " << p->info.tanggalPembelian << endl;
+        cout << "Status            : " << p->info.status << endl;
+        cout << "-------------------------------------\n";
+
+        p = p->next;
+    }
 }

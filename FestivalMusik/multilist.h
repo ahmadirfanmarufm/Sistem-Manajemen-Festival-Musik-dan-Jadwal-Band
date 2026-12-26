@@ -38,7 +38,6 @@ struct user {
     string nama;
     string email;
     string noTelp;
-    string role;
 };
 
 struct ticket {
@@ -76,7 +75,7 @@ struct elmKonser {
 
 struct elmUser {
     user info;
-    listTicket child;
+    listTicket ticketList;
     adrUser next;
 };
 
@@ -110,19 +109,25 @@ void createListUser(listUser &L);
 adrUser createElmUser(user data);
 void insertLastUser(listUser &L, adrUser P);
 adrUser searchUser(listUser L, string idUser);
+adrUser searchUserByName(listUser L, string nama);
 void deleteUser(listUser &L, string idUser);
 
+string generateIdUser(listUser L);
 void createListTicket(listTicket &L);
 adrTicket createElmTicket(ticket data, adrKonser K);
 void insertLastTicket(adrUser U, adrTicket P);
 void deleteTicket(adrUser U, string idTicket);
+void deleteAllTicket(adrUser U);
 adrTicket searchTicket(adrUser U, string idTicket);
 void showUserTickets(adrUser U);
-bool isAdmin(adrUser U);
-bool isUserBiasa(adrUser U);
+
 string generateIdTicket(adrUser U);
 void beliTicket(listKonser LK, adrUser U, int hari, ticket data);
 
 void runFestivalMenu(listKonser &L);
+void runLoginMenu(listKonser &L, listUser &LU);
+string inputText(string pesan, string contoh);
+string inputText(string pesan);
+string rapikanNamaUser(string nama);
 
 #endif
