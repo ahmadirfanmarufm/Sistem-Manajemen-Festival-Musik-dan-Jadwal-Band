@@ -9,6 +9,8 @@ int main() {
     createListKonser(L);
     createListUser(LU);
 
+    tambahDummyUser(LU);
+
     runLoginMenu(L, LU);
 
     return 0;

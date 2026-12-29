@@ -1,5 +1,34 @@
 #include "multilist.h"
 
+string generateIdBand(adrKonser K) {
+    int jumlah = 0;
+
+    if(K == nullptr) {
+        return "BND001";
+    }
+
+    adrBand P = K->band.first;
+
+    while(P != nullptr) {
+        jumlah++;
+        P = P->next;
+    }
+
+    jumlah++;
+
+    string id = "BND";
+
+    if(jumlah < 10) {
+        id += "00";
+    } else if(jumlah < 100) {
+        id += "0";
+    }
+
+    id += to_string(jumlah);
+
+    return id;
+}
+
 int convertTimeToMinutes(string time) {
     if (time.length() != 5 || time[2] != ':') {
         return -1;

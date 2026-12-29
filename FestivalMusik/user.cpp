@@ -5,67 +5,41 @@ void createListUser(listUser &L) {
 }
 
 string generateIdUser(listUser L) {
-    int nomorTerbesar = 0;
-
-    if(L.first == nullptr) {
-        return "USR001";
-    }
-
+    int jumlah = 0;
     adrUser p = L.first;
 
     while(p != nullptr) {
-        if(p->info.idUser.length() >= 6 &&
-           p->info.idUser.substr(0, 3) == "USR") {
-
-            int nomor = 0;
-            size_t i = 3;
-            bool valid = true;
-
-            while(i < p->info.idUser.length()) {
-                if(p->info.idUser[i] < '0' ||
-                   p->info.idUser[i] > '9') {
-                    valid = false;
-                    break;
-                }
-
-                nomor = nomor * 10 + (p->info.idUser[i] - '0');
-                i++;
-            }
-
-            if(valid && nomor > nomorTerbesar) {
-                nomorTerbesar = nomor;
-            }
-        }
-
+        jumlah++;
         p = p->next;
     }
 
-    nomorTerbesar++;
+    jumlah++;
 
     string id = "USR";
-    if(nomorTerbesar < 100) {
+
+    if(jumlah < 10) {
+        id += "00";
+    } else if(jumlah < 100) {
         id += "0";
     }
-    if(nomorTerbesar < 10) {
-        id += "0";
-    }
 
-    string angka = "";
-    int sisa = nomorTerbesar;
-
-    if(sisa == 0) {
-        angka = "0";
-    }
-
-    while(sisa > 0) {
-        char digit = (sisa % 10) + '0';
-        angka = digit + angka;
-        sisa = sisa / 10;
-    }
-
-    id += angka;
+    id += to_string(jumlah);
 
     return id;
+}
+
+void tambahDummyUser(listUser &L) {
+    user data;
+
+    data.idUser = "USR001";
+    data.nama = "demo";
+    data.email = "demo@festiva.com";
+    data.noTelp = "081234567890";
+    data.password = "user123";
+
+    adrUser P = createElmUser(data);
+
+    insertLastUser(L, P);
 }
 
 adrUser createElmUser(user dataUser) {
@@ -140,15 +114,31 @@ void deleteUser(listUser &L, string idUser) {
 }
 
 string rapikanNamaUser(string nama) {
-    size_t awal = nama.find_first_not_of(" \t");
+    string hasil = "";
+    int i = 0;
+    int awal = 0;
+    int akhir = nama.length() - 1;
 
-    if(awal == string::npos) {
+    while(i < nama.length() && nama[i] == ' ') {
+        i++;
+    }
+
+    awal = i;
+
+    if(awal == nama.length()) {
         return "";
     }
 
-    size_t akhir = nama.find_last_not_of(" \t");
+    while(akhir >= awal && nama[akhir] == ' ') {
+        akhir--;
+    }
 
-    return nama.substr(awal, akhir - awal + 1);
+    while(awal <= akhir) {
+        hasil += nama[awal];
+        awal++;
+    }
+
+    return hasil;
 }
 
 adrUser searchUserByName(listUser L, string nama) {

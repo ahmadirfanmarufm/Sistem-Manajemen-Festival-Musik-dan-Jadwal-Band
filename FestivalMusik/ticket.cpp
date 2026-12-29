@@ -34,65 +34,30 @@ void insertLastTicket(adrUser U, adrTicket P) {
 }
 
 string generateIdTicket(adrUser U) {
-    int nomorTerbesar = 0;
+    int jumlah = 0;
 
     if(U == nullptr) {
         return "TKT001";
     }
 
-    adrTicket p = U->ticketList.first;
+    adrTicket P = U->ticketList.first;
 
-    while(p != nullptr) {
-        if(p->info.idTicket.length() >= 6 &&
-           p->info.idTicket.substr(0, 3) == "TKT") {
-
-            int nomor = 0;
-            size_t i = 3;
-            bool valid = true;
-
-            while(i < p->info.idTicket.length()) {
-                if(p->info.idTicket[i] < '0' ||
-                   p->info.idTicket[i] > '9') {
-                    valid = false;
-                    break;
-                }
-
-                nomor = nomor * 10 + (p->info.idTicket[i] - '0');
-                i++;
-            }
-
-            if(valid && nomor > nomorTerbesar) {
-                nomorTerbesar = nomor;
-            }
-        }
-
-        p = p->next;
+    while(P != nullptr) {
+        jumlah++;
+        P = P->next;
     }
 
-    nomorTerbesar++;
+    jumlah++;
 
     string id = "TKT";
-    if(nomorTerbesar < 100) {
+
+    if(jumlah < 10) {
+        id += "00";
+    } else if(jumlah < 100) {
         id += "0";
     }
-    if(nomorTerbesar < 10) {
-        id += "0";
-    }
 
-    string angka = "";
-    int sisa = nomorTerbesar;
-
-    if(sisa == 0) {
-        angka = "0";
-    }
-
-    while(sisa > 0) {
-        char digit = (sisa % 10) + '0';
-        angka = digit + angka;
-        sisa = sisa / 10;
-    }
-
-    id += angka;
+    id += to_string(jumlah);
 
     return id;
 }
@@ -103,15 +68,14 @@ void beliTicket(listKonser LK, adrUser U, int hari, ticket data) {
         return;
     }
 
-    if(LK.first == nullptr) {
-        cout << "[GAGAL] Belum ada Day festival yang terdaftar, tiket tidak bisa dibeli.\n";
-        return;
+    adrKonser K = LK.first;
+
+    while(K != nullptr && K->info.hari != hari) {
+        K = K->next;
     }
 
-    adrKonser K = searchKonser(LK, hari);
-
     if(K == nullptr) {
-        cout << "[GAGAL] Day ke-" << hari << " belum tersedia, tiket tidak bisa dibeli.\n";
+        cout << "[GAGAL] Day ke-" << hari << " belum tersedia!\n";
         return;
     }
 
@@ -120,18 +84,18 @@ void beliTicket(listKonser LK, adrUser U, int hari, ticket data) {
         return;
     }
 
-    stringstream ss;
-    ss << "Tiket Day " << hari;
-
     data.idTicket = generateIdTicket(U);
-    data.jenisTicket = ss.str();
+
+    data.jenisTicket = "Tiket Day ";
+    data.jenisTicket += to_string(hari);
+
     data.status = "Aktif";
 
     adrTicket P = createElmTicket(data, K);
+
     insertLastTicket(U, P);
 
-    cout << "[BERHASIL] " << data.jenisTicket << " (" << data.idTicket
-         << ") berhasil ditambahkan ke user " << U->info.nama << ".\n";
+    cout << "[BERHASIL] " << data.jenisTicket << " (" << data.idTicket << ") berhasil dibeli oleh " << U->info.nama << ".\n";
 }
 
 adrTicket searchTicket(adrUser U, string idTicket) {
@@ -214,4 +178,24 @@ void showUserTickets(adrUser U) {
 
         p = p->next;
     }
+}
+
+bool checkTicketKonser(listUser LU, adrKonser K) {
+    adrUser U = LU.first;
+
+    while(U != nullptr) {
+        adrTicket P = U->ticketList.first;
+
+        while(P != nullptr) {
+            if(P->konserTujuan == K) {
+                return true;
+            }
+
+            P = P->next;
+        }
+
+        U = U->next;
+    }
+
+    return false;
 }

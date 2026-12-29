@@ -58,7 +58,7 @@ void deleteAllBand(adrKonser p) {
     }
 }
 
-void deleteKonser(listKonser &L, int hari) {
+void deleteKonser(listKonser &L, listUser LU, int hari) {
     adrKonser p = L.first;
     adrKonser prec = nullptr;
 
@@ -69,6 +69,11 @@ void deleteKonser(listKonser &L, int hari) {
 
     if(p == nullptr) {
         cout << "Konser tidak ditemukan\n";
+        return;
+    }
+
+    if(checkTicketKonser(LU, p)) {
+        cout << "Konser tidak dapat dihapus karena masih memiliki Ticket!\n";
         return;
     }
 

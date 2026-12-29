@@ -38,6 +38,7 @@ struct user {
     string nama;
     string email;
     string noTelp;
+    string password;
 };
 
 struct ticket {
@@ -92,7 +93,7 @@ adrKonser createElmKonser(konser data);
 void insertLastKonser(listKonser &L, adrKonser P);
 adrKonser searchKonser(listKonser L, int hari);
 void deleteAllBand(adrKonser p);
-void deleteKonser(listKonser &L, int hari);
+void deleteKonser(listKonser &L, listUser LU, int hari);
 void showAllKonser(listKonser L);
 
 string generateIdBand(adrKonser K);
@@ -113,6 +114,7 @@ adrUser searchUserByName(listUser L, string nama);
 void deleteUser(listUser &L, string idUser);
 
 string generateIdUser(listUser L);
+void tambahDummyUser(listUser &L);
 void createListTicket(listTicket &L);
 adrTicket createElmTicket(ticket data, adrKonser K);
 void insertLastTicket(adrUser U, adrTicket P);
@@ -120,11 +122,13 @@ void deleteTicket(adrUser U, string idTicket);
 void deleteAllTicket(adrUser U);
 adrTicket searchTicket(adrUser U, string idTicket);
 void showUserTickets(adrUser U);
+bool checkTicketKonser(listUser LU, adrKonser K);
 
 string generateIdTicket(adrUser U);
 void beliTicket(listKonser LK, adrUser U, int hari, ticket data);
 
-void runFestivalMenu(listKonser &L);
+void menuKonser(listKonser &L, listUser &LU);
+void runFestivalMenu(listKonser &L, listUser &LU);
 void runLoginMenu(listKonser &L, listUser &LU);
 string inputText(string pesan, string contoh);
 string inputText(string pesan);
