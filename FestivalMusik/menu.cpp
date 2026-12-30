@@ -555,7 +555,7 @@ void pembelianTicket(listKonser &L, adrUser U) {
     }
 }
 
-void menuUser(listKonser &L, adrUser U) {
+void menuUser(listKonser &L, listUser &LU, adrUser U) {
     int pilihan = -1;
 
     while(pilihan != 0) {
@@ -568,6 +568,8 @@ void menuUser(listKonser &L, adrUser U) {
         cout << "  [1]  Lihat Daftar Konser\n";
         cout << "  [2]  Beli Ticket Konser\n";
         cout << "  [3]  Ticket Saya\n";
+        cout << "  [4]  Refund Ticket\n";
+        cout << "  [5]  Hapus Akun\n";
         cout << "  [0]  Logout\n";
 
         garis();
@@ -593,7 +595,83 @@ void menuUser(listKonser &L, adrUser U) {
         else if(pilihan == 3) {
             bersihkanLayar();
             tampilkanJudul("TICKET SAYA");
+
             showUserTickets(U);
+            jeda();
+        }
+        else if(pilihan == 4) {
+            bersihkanLayar();
+            tampilkanJudul("REFUND TICKET");
+
+            if(U->ticketList.first == nullptr) {
+                cout << "\n[INFO] Belum ada ticket yang bisa direfund.\n";
+            } else {
+                showUserTickets(U);
+
+                string idTicket = rapikanNamaUser(
+                    inputText("\nMasukkan ID Ticket: "));
+
+                adrTicket P = searchTicket(U, idTicket);
+
+                if(P == nullptr) {
+                    cout << "\n[GAGAL] Ticket tidak ditemukan!\n";
+                } else {
+                    int hargaRefund = P->info.harga;
+
+                    cout << "\nJenis Ticket : "
+                         << P->info.jenisTicket << endl;
+                    cout << "Nominal Refund : Rp"
+                         << hargaRefund << endl;
+
+                    cout << "\n  [1] Konfirmasi Refund\n";
+                    cout << "  [0] Batalkan\n";
+
+                    int konfirmasi = inputAngka("Pilih menu: ");
+
+                    if(konfirmasi == 1) {
+                        deleteTicket(U, idTicket);
+
+                        cout << "\n[BERHASIL] Refund ticket berhasil!\n";
+                        cout << "Nominal refund: Rp"
+                             << hargaRefund << endl;
+                    } else {
+                        cout << "\n[INFO] Refund dibatalkan.\n";
+                    }
+                }
+            }
+
+            jeda();
+        }
+        else if(pilihan == 5) {
+            bersihkanLayar();
+            tampilkanJudul("HAPUS AKUN");
+
+            cout << "Username : " << U->info.nama << endl;
+            cout << "ID User  : " << U->info.idUser << endl;
+
+            cout << "\nAkun dan seluruh ticket akan dihapus permanen.\n";
+            cout << "Ticket tidak otomatis direfund.\n";
+
+            cout << "\n  [1] Konfirmasi Hapus Akun\n";
+            cout << "  [0] Batalkan\n";
+
+            int konfirmasi = inputAngka("Pilih menu: ");
+
+            if(konfirmasi == 1) {
+                string idUser = U->info.idUser;
+
+                deleteUser(LU, idUser);
+                U = nullptr;
+
+                cout << "\n[BERHASIL] Akun berhasil dihapus!\n";
+                cout << "Anda akan kembali ke menu login.\n";
+
+                jeda();
+                return;
+            } else {
+                cout << "\n[INFO] Penghapusan akun dibatalkan.\n";
+            }
+
             jeda();
         }
         else if(pilihan == 0) {
@@ -630,7 +708,7 @@ void menuLoginUser(listKonser &L, listUser &LU) {
             jeda();
 
             if(U != nullptr) {
-                menuUser(L, U);
+                menuUser(L, LU, U);
             }
         }
         else if(pilihan == 2) {
